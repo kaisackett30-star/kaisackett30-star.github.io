@@ -6,6 +6,9 @@ let stage = 0;
 let stages = [];
 let box;
 let guide;
+let lastParagraph;
+let digHint;
+let continueButton;
 
 function setup() {
   box = document.getElementById("portfolio-box");
@@ -22,7 +25,44 @@ function setup() {
   canvas.position(0, 0);
   canvas.style("pointer-events", "none");
   canvas.elt.setAttribute("aria-hidden", "true");
+  continueButton = box.querySelector(".continue-button");
+  let paragraphs = box.querySelectorAll("p");
+  lastParagraph = paragraphs[paragraphs.length - 1];
+  setUpDigging();
   measureText();
+}
+
+function setUpDigging() {
+  let parts = lastParagraph.textContent.split(/(\s+)/);
+  lastParagraph.textContent = "";
+  lastParagraph.style.position = "relative";
+
+  for (let part of parts) {
+    if (part.trim()) {
+      let word = document.createElement("span");
+      word.className = "dig-word";
+      word.textContent = part;
+      lastParagraph.append(word);
+    } else {
+      lastParagraph.append(part);
+    }
+  }
+
+  digHint = document.createElement("span");
+  digHint.textContent = "🪏 Dig? Click a word to make a hole.";
+  digHint.style.cssText = "position:absolute; bottom:calc(100% + 1.25rem); left:0; width:100%; text-align:right; pointer-events:none";
+  digHint.hidden = true;
+  lastParagraph.append(digHint);
+  lastParagraph.addEventListener("click", digWord);
+}
+
+function digWord(event) {
+  let word = event.target;
+  if (stage !== stages.length - 1 || !word.matches(".dig-word")) return;
+
+  // Keep the gap the same size so the other words stay in place.
+  word.style.visibility = "hidden";
+  stages[stage].text = stages[stage].text.filter(platform => platform.element !== word);
 }
 
 function draw() {
@@ -38,17 +78,26 @@ function draw() {
   if (feet === 44) fallSpeed = 0;
 
   let ground = stages[stage].floor;
+  let onContinue = false;
   for (let word of stages[stage].text) {
     if (x + 8 <= word.left || x - 8 >= word.right) continue;
     if (word.red && feet >= word.top && feet - 44 < word.bottom) {
       startStage(0);
       return;
     }
-    if (!word.red && oldFeet <= word.top) ground = min(ground, word.top);
+    if (!word.red && oldFeet <= word.top && word.top < ground) {
+      ground = word.top;
+      onContinue = word.element === continueButton;
+    }
   }
 
   grounded = feet >= ground;
   if (grounded) {
+    if (onContinue) {
+      startStage(0);
+      continueButton.click();
+      return;
+    }
     feet = ground;
     fallSpeed = 0;
   }
@@ -73,6 +122,8 @@ function keyPressed(event) {
 
 function startStage(number) {
   stage = number;
+  digHint.hidden = stage !== stages.length - 1;
+  lastParagraph.style.cursor = digHint.hidden ? "" : "pointer";
   x = 24;
   feet = 52;
   if (stage > 0) feet = stages[stage].entry;
@@ -95,15 +146,24 @@ function measureText() {
     let row = { text: [], entry: bounds.top - top - 8, floor: bounds.bottom - top + 4 };
     for (let part of paragraph.childNodes) {
       let red = part.nodeName === "SPAN" && part.classList.contains("red");
-      if (part.nodeType !== Node.TEXT_NODE && !red) continue;
+      let word = part.nodeName === "SPAN" && part.classList.contains("dig-word");
+      if (word && part.style.visibility === "hidden") continue;
+      if (part.nodeType === Node.TEXT_NODE && !part.textContent.trim()) continue;
+      if (part.nodeType !== Node.TEXT_NODE && !red && !word) continue;
       range.selectNodeContents(part);
       for (let rect of range.getClientRects()) {
         row.text.push({ left: rect.left - left, right: rect.right - left,
-          top: rect.top - top, bottom: rect.bottom - top, red: red });
+          top: rect.top - top, bottom: rect.bottom - top, red: red, element: part });
       }
     }
     stages.push(row);
   }
+
+  let button = continueButton.getBoundingClientRect();
+  let lastStage = stages[stages.length - 1];
+  lastStage.floor = button.bottom - top + 4;
+  lastStage.text.push({ left: button.left - left, right: button.right - left,
+    top: button.top - top, element: continueButton });
 }
 
 function windowResized() {
