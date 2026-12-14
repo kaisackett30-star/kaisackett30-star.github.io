@@ -71,6 +71,7 @@ function draw() {
   if (keyIsDown("ArrowLeft")) x -= 2.5;
   if (keyIsDown("ArrowRight")) x += 2.5;
   x = constrain(x, 8, width - 8);
+  if (x === width - 8 && stage < stages.length - 1) startStage(stage + 1);
 
   let oldFeet = feet;
   fallSpeed += 0.25;
@@ -102,10 +103,8 @@ function draw() {
     fallSpeed = 0;
   }
 
-  if (x === width - 8 && stage < stages.length - 1) startStage(stage + 1);
-
   stroke(216, 208, 237);
-  for (let row of stages) line(12, row.floor, width - 12, row.floor);
+  for (let row of stages) line(8, row.floor, width - 8, row.floor);
   drawPlayer();
 }
 
@@ -143,7 +142,7 @@ function measureText() {
 
   for (let paragraph of box.querySelectorAll("p")) {
     let bounds = paragraph.getBoundingClientRect();
-    let row = { text: [], entry: bounds.top - top - 8, floor: bounds.bottom - top + 4 };
+    let row = { text: [], entry: bounds.top - top - 8, floor: bounds.top - top + 4 };
     for (let part of paragraph.childNodes) {
       let red = part.nodeName === "SPAN" && part.classList.contains("red");
       let word = part.nodeName === "SPAN" && part.classList.contains("dig-word");
@@ -152,6 +151,7 @@ function measureText() {
       if (part.nodeType !== Node.TEXT_NODE && !red && !word) continue;
       range.selectNodeContents(part);
       for (let rect of range.getClientRects()) {
+        row.floor = max(row.floor, rect.bottom - top + 4);
         row.text.push({ left: rect.left - left, right: rect.right - left,
           top: rect.top - top, bottom: rect.bottom - top, red: red, element: part });
       }
