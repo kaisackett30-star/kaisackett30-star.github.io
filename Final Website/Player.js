@@ -28,8 +28,8 @@ function setup() {
 function draw() {
   clear();
 
-  if (keyIsDown("ArrowLeft")) x -= 2;
-  if (keyIsDown("ArrowRight")) x += 2;
+  if (keyIsDown("ArrowLeft")) x -= 2.5;
+  if (keyIsDown("ArrowRight")) x += 2.5;
   x = constrain(x, 8, width - 8);
 
   let oldFeet = feet;
@@ -65,7 +65,7 @@ function keyPressed(event) {
   if (!event.repeat && event.key === "ArrowLeft") x -= 1;
   if (!event.repeat && event.key === "ArrowRight") x += 1;
   if (event.key === " " || event.key === "ArrowUp") {
-    if (grounded && !event.repeat) fallSpeed = -9;
+    if (grounded && !event.repeat) fallSpeed = -7.5;
     return false;
   }
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") return false;
