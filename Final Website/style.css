@@ -1,0 +1,107 @@
+
+h1 {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 2em;
+
+}
+
+p {
+
+    min-height: 9.5rem;
+    max-width: 42rem;
+    margin: 0 auto 1rem;
+}
+
+body {
+    margin: 0;
+
+}
+
+.red {
+    color: red;
+}
+.blue {
+    color: blue;
+}
+.green {
+    color: green;
+}
+
+.text-preview {
+    box-sizing: border-box;
+    width: calc(100% - 2rem);
+    max-width: 42rem;
+    margin: 0 auto 1rem;
+    padding: 1rem;
+    border: 1px solid black
+}
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f3ff;
+  color: #201b35;
+  line-height: 1.5;
+}
+
+.text-preview, .project {
+  background: white;
+  border: 1px solid #d8d0ed;
+  border-radius: 12px;
+  margin: 1rem auto;
+}
+
+.project {
+  max-width: 60rem;
+  padding: 1rem;
+}
+
+.project h1 {
+  margin-bottom: 1rem;
+}
+
+.project p {
+  min-height: 0;
+  text-align: center;
+}
+
+.portfolio-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+}
+
+a {
+  color: #4430a5;
+}
+
+.game-frame {
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+  margin: 1rem auto 0;
+  border: 1px solid #d8d0ed;
+  border-radius: 8px;
+}
+
+.game-frame iframe {
+  display: block;
+  border: 0;
+}
+
+.continue-button {
+  display: block;
+  margin: 1rem auto 0;
+  padding: .8rem 2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #4430a5;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.continue-button:hover {
+  background: #32227f;
+}
