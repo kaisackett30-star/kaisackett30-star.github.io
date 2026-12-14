@@ -1,148 +1,120 @@
-const player = { x: 24, feet: 52, speedY: 0, grounded: false };
-const halfWidth = 8;
-const bodyHeight = 50;
-let keys = {};
-let stageNumber = 0;
+let x = 24;
+let feet = 52;
+let fallSpeed = 0;
+let grounded = false;
+let stage = 0;
 let stages = [];
-let hazards = [];
-let portfolio;
+let box;
 let guide;
 
 function setup() {
-  portfolio = document.getElementById("portfolio-box");
-  portfolio.style.position = "relative";
+  box = document.getElementById("portfolio-box");
+  box.style.position = "relative";
 
   guide = document.createElement("div");
   guide.style.textAlign = "center";
   guide.style.marginBottom = "3.5rem";
-  portfolio.querySelector("h1").after(guide);
+  box.querySelector("h1").after(guide);
+  guide.textContent = "Stage 1 of 3 | Arrows to move, Space or Up to jump. Avoid red. Go right to advance.";
 
-  startStage(0);
-  const canvas = createCanvas(portfolio.clientWidth, portfolio.clientHeight);
+  let canvas = createCanvas(box.clientWidth, box.clientHeight);
   canvas.parent("game-container");
   canvas.position(0, 0);
   canvas.style("pointer-events", "none");
   canvas.elt.setAttribute("aria-hidden", "true");
-
-  measureStages();
-  window.addEventListener("keydown", pressControl);
-  window.addEventListener("keyup", event => { keys[event.key === " " ? "Space" : event.key] = false; });
-  window.addEventListener("blur", () => { keys = {}; });
-}
-
-function windowResized() {
-  resizeCanvas(portfolio.clientWidth, portfolio.clientHeight);
-  measureStages();
-  startStage(stageNumber);
-}
-
-function measureStages() {
-  const box = portfolio.getBoundingClientRect();
-  const left = box.left + portfolio.clientLeft;
-  const top = box.top + portfolio.clientTop;
-  const range = document.createRange();
-  stages = [];
-  hazards = [];
-
-  for (const paragraph of portfolio.querySelectorAll("p")) {
-    const bounds = paragraph.getBoundingClientRect();
-    const platforms = [];
-    for (const node of paragraph.childNodes) {
-      if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
-      range.selectNodeContents(node);
-      for (const line of range.getClientRects()) {
-        platforms.push({ left: line.left - left, right: line.right - left, top: line.top - top });
-      }
-    }
-    stages.push({ platforms, entry: bounds.top - top - 8, floor: bounds.bottom - top + 4 });
-  }
-
-  for (const word of portfolio.querySelectorAll(".red")) {
-    for (const line of word.getClientRects()) {
-      hazards.push({ left: line.left - left, right: line.right - left,
-        top: line.top - top, bottom: line.bottom - top });
-    }
-  }
-}
-
-function startStage(number) {
-  stageNumber = number;
-  player.x = 24;
-  player.feet = number === 0 ? 52 : stages[number].entry;
-  player.speedY = 0;
-  player.grounded = false;
-  guide.textContent = "Stage " + (number + 1) + " of " + portfolio.querySelectorAll("p").length +
-    " | Left/Right to move, Space/Up to jump. Avoid red text. Go right to advance.";
-}
-
-function pressControl(event) {
-  const code = event.key === " " ? "Space" : event.key;
-  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "Space"].includes(code)) return;
-  if (document.activeElement.matches("a, button")) return;
-  event.preventDefault();
-  keys[code] = true;
-  if (!event.repeat && code === "ArrowLeft") player.x -= 1;
-  if (!event.repeat && code === "ArrowRight") player.x += 1;
-  if (!event.repeat && player.grounded && (code === "Space" || code === "ArrowUp")) {
-    player.speedY = -9;
-    player.grounded = false;
-  }
-}
-
-function overlaps(line) {
-  return player.x + halfWidth > line.left && player.x - halfWidth < line.right;
-}
-
-function movePlayer() {
-  let direction = 0;
-  if (keys.ArrowLeft) direction -= 1;
-  if (keys.ArrowRight) direction += 1;
-  player.x = constrain(player.x + direction * 2, halfWidth, width - halfWidth);
-
-  const stage = stages[stageNumber];
-  player.speedY += 0.25;
-  const nextFeet = player.feet + player.speedY;
-  player.grounded = false;
-  let ground = stage.floor;
-  if (player.speedY >= 0) {
-    for (const line of stage.platforms) {
-      if (overlaps(line) && player.feet <= line.top && nextFeet >= line.top) {
-        ground = Math.min(ground, line.top);
-      }
-    }
-  }
-
-  if (player.speedY >= 0 && nextFeet >= ground) {
-    player.feet = ground;
-    player.speedY = 0;
-    player.grounded = true;
-  } else {
-    player.feet = Math.max(bodyHeight, nextFeet);
-    if (nextFeet < bodyHeight) player.speedY = 0;
-  }
-
-  for (const red of hazards) {
-    if (overlaps(red) && player.feet >= red.top && player.feet - bodyHeight < red.bottom) {
-      startStage(0);
-      return;
-    }
-  }
-
-  if (player.x >= width - halfWidth && stageNumber < stages.length - 1) {
-    startStage(stageNumber + 1);
-  }
+  measureText();
 }
 
 function draw() {
   clear();
-  movePlayer();
+
+  if (keyIsDown("ArrowLeft")) x -= 2;
+  if (keyIsDown("ArrowRight")) x += 2;
+  x = constrain(x, 8, width - 8);
+
+  let oldFeet = feet;
+  fallSpeed += 0.25;
+  feet = max(44, feet + fallSpeed);
+  if (feet === 44) fallSpeed = 0;
+
+  let ground = stages[stage].floor;
+  for (let word of stages[stage].text) {
+    if (x + 8 <= word.left || x - 8 >= word.right) continue;
+    if (word.red && feet >= word.top && feet - 44 < word.bottom) {
+      startStage(0);
+      return;
+    }
+    if (!word.red && oldFeet <= word.top) ground = min(ground, word.top);
+  }
+
+  grounded = feet >= ground;
+  if (grounded) {
+    feet = ground;
+    fallSpeed = 0;
+  }
+
+  if (x === width - 8 && stage < stages.length - 1) startStage(stage + 1);
 
   stroke(216, 208, 237);
-  for (const stage of stages) line(12, stage.floor, width - 12, stage.floor);
+  for (let row of stages) line(12, row.floor, width - 12, row.floor);
+  drawPlayer();
+}
 
-  translate(player.x, player.feet);
+function keyPressed(event) {
+  if (document.activeElement.matches("a, button")) return;
+  if (!event.repeat && event.key === "ArrowLeft") x -= 1;
+  if (!event.repeat && event.key === "ArrowRight") x += 1;
+  if (event.key === " " || event.key === "ArrowUp") {
+    if (grounded && !event.repeat) fallSpeed = -9;
+    return false;
+  }
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") return false;
+}
+
+function startStage(number) {
+  stage = number;
+  x = 24;
+  feet = 52;
+  if (stage > 0) feet = stages[stage].entry;
+  fallSpeed = 0;
+  grounded = false;
+  guide.textContent = "Stage " + (stage + 1) + " of " + stages.length +
+    " | Arrows to move, Space or Up to jump. Avoid red. Go right to advance.";
+}
+
+// Get the text's position so collisions still work when the lines wrap.
+function measureText() {
+  let boxRect = box.getBoundingClientRect();
+  let left = boxRect.left + box.clientLeft;
+  let top = boxRect.top + box.clientTop;
+  let range = document.createRange();
+  stages = [];
+
+  for (let paragraph of box.querySelectorAll("p")) {
+    let bounds = paragraph.getBoundingClientRect();
+    let row = { text: [], entry: bounds.top - top - 8, floor: bounds.bottom - top + 4 };
+    for (let part of paragraph.childNodes) {
+      let red = part.nodeName === "SPAN" && part.classList.contains("red");
+      if (part.nodeType !== Node.TEXT_NODE && !red) continue;
+      range.selectNodeContents(part);
+      for (let rect of range.getClientRects()) {
+        row.text.push({ left: rect.left - left, right: rect.right - left,
+          top: rect.top - top, bottom: rect.bottom - top, red: red });
+      }
+    }
+    stages.push(row);
+  }
+}
+
+function windowResized() {
+  resizeCanvas(box.clientWidth, box.clientHeight, true);
+  measureText();
+  startStage(stage);
+}
+
+function drawPlayer() {
+  translate(x, feet - 42);
   scale(0.55);
-  translate(0, -77);
   stroke(32, 27, 53);
   fill(240, 200, 170);
   circle(0, 0, 26);
