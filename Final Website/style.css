@@ -1,6 +1,3 @@
-.continue-button img{
-    width: 14rem; max-width: 100%;
-}
 
 h1 {
     display: flex;
@@ -94,6 +91,17 @@ a {
 
 .continue-button {
   display: block;
-  text-align: center;
-  margin-top: 1rem;
+  margin: 1rem auto 0;
+  padding: .8rem 2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #4430a5;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.continue-button:hover {
+  background: #32227f;
 }
