@@ -11,6 +11,7 @@ let guide; //instructions
 let lastParagraph;
 let digHint;
 let continueButton;
+let number = 1
 
 function setup() {
   box = document.getElementById("portfolio-box");
@@ -35,7 +36,7 @@ function setup() {
   lastParagraph = paragraphs[paragraphs.length - 1];
   setUpDigging();
   measureText();
-  //click a word to delete it
+  //click a word to delete itExpa
 }
 
 function setUpDigging() {
@@ -131,8 +132,8 @@ function keyPressed(event) {
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") return false;
 }
 
-function startStage(number) {
-  stage = number;
+function startStage(stageNumber = number) {
+  stage = stageNumber;
   // Digging is available only on the final paragraph/stage.
   digHint.hidden = stage !== stages.length - 1;
   lastParagraph.style.cursor = digHint.hidden ? "" : "pointer";
