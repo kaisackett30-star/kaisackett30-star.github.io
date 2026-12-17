@@ -1,6 +1,6 @@
 const playerHeight = 38;
-const moveSpeed = 6.5;
-const gravity = 0.42;
+const moveSpeed = 4;
+const gravity = 0.32;
 
 let x = 24;
 let feet = 52;
