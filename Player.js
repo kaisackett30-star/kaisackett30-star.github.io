@@ -6,14 +6,15 @@ let fallSpeed = 0;
 let grounded = false;
 let stage = 0;
 let stages = [];
-let box;
-let guide;
+let box; //game container
+let guide; //instructions
 let lastParagraph;
 let digHint;
 let continueButton;
 
 function setup() {
   box = document.getElementById("portfolio-box");
+  // Makes the canvas and guide use the portfolio box as their positioning reference.
   box.style.position = "relative";
 
   guide = document.createElement("div");
@@ -21,20 +22,24 @@ function setup() {
   guide.style.marginBottom = "3.5rem";
   box.querySelector("h1").after(guide);
   guide.textContent = "Arrows to move, Space or Up to jump. Avoid red. Go right to advance.";
+  //movement instructions
 
   let canvas = createCanvas(box.clientWidth, box.clientHeight);
   canvas.parent("game-container");
   canvas.position(0, 0);
   canvas.style("pointer-events", "none");
   canvas.elt.setAttribute("aria-hidden", "true");
+  //creates canvas for entire portfolio
   continueButton = box.querySelector(".continue-button");
   let paragraphs = box.querySelectorAll("p");
   lastParagraph = paragraphs[paragraphs.length - 1];
   setUpDigging();
   measureText();
+  //click a word to delete it
 }
 
 function setUpDigging() {
+  // Split on whitespace and then wrap only words, preserving the paragraph's original spacing.
   let parts = lastParagraph.textContent.split(/(\s+)/);
   lastParagraph.textContent = "";
   lastParagraph.style.position = "relative";
@@ -63,6 +68,7 @@ function digWord(event) {
   if (stage !== stages.length - 1 || !word.matches(".dig-word")) return;
 
   // Keep the gap the same size so the other words stay in place.
+  // Hidden words remain in the DOM layout, but are removed from collision data.
   word.style.visibility = "hidden";
   stages[stage].text = stages[stage].text.filter(platform => platform.element !== word);
 }
@@ -70,24 +76,29 @@ function digWord(event) {
 function draw() {
   clear();
 
+  // keyIsDown() provides continuous movement when an arrow key is held.
   if (keyIsDown("ArrowLeft")) x -= 2.7;
   if (keyIsDown("ArrowRight")) x += 2.7;
   x = constrain(x, 8, width - 8);
   if (x === width - 8 && stage < stages.length - 1) startStage(stage + 1);
 
+  // Save oldFeet so landing can detect crossing a platform from above.
   let oldFeet = feet;
   fallSpeed += 0.25;
   feet = max(playerHeight, feet + fallSpeed);
   if (feet === playerHeight) fallSpeed = 0;
 
+  // The paragraph floor is the fallback; visible text/platforms can raise the floor.
   let ground = stages[stage].floor;
   let onContinue = false;
   for (let word of stages[stage].text) {
+    // Skip the platform if the player's horizontal center area is outside it.
     if (x + 6 <= word.left || x - 6 >= word.right) continue;
     if (word.red && feet >= word.top && feet - playerHeight < word.bottom) {
       startStage(0);
       return;
     }
+    // Only landing from above is valid; this makes platforms one-way surfaces.
     if (!word.red && oldFeet <= word.top && word.top < ground) {
       ground = word.top;
       onContinue = word.element === continueButton;
@@ -109,6 +120,7 @@ function draw() {
 }
 
 function keyPressed(event) {
+  // Do not hijack keyboard controls while the user is interacting with a link or button.
   if (document.activeElement.matches("a, button")) return;
   if (!event.repeat && event.key === "ArrowLeft") x -= 1;
   if (!event.repeat && event.key === "ArrowRight") x += 1;
@@ -121,6 +133,7 @@ function keyPressed(event) {
 
 function startStage(number) {
   stage = number;
+  // Digging is available only on the final paragraph/stage.
   digHint.hidden = stage !== stages.length - 1;
   lastParagraph.style.cursor = digHint.hidden ? "" : "pointer";
   x = 24;
@@ -131,6 +144,7 @@ function startStage(number) {
 }
 
 // Get the text's position so collisions still work when the lines wrap.
+// Range client rects measure the actual rendered locations, not just the paragraph box.
 function measureText() {
   let boxRect = box.getBoundingClientRect();
   let left = boxRect.left + box.clientLeft;
@@ -140,6 +154,7 @@ function measureText() {
 
   for (let paragraph of box.querySelectorAll("p")) {
     let bounds = paragraph.getBoundingClientRect();
+    // entry starts players just below the top of a paragraph; floor is paragraph-relative.
     let row = { text: [], entry: bounds.top - top - 8, floor: bounds.bottom - top };
     for (let part of paragraph.childNodes) {
       let red = part.nodeName === "SPAN" && part.classList.contains("red");
@@ -148,6 +163,7 @@ function measureText() {
       if (part.nodeType !== Node.TEXT_NODE && !red && !word) continue;
       range.selectNodeContents(part);
       for (let rect of range.getClientRects()) {
+        // Convert viewport-relative rectangles into coordinates local to the canvas box.
         row.floor = min(row.floor, rect.top - top);
         row.text.push({ left: rect.left - left, right: rect.right - left,
           top: rect.top - top, bottom: rect.bottom - top, red: red, element: part });
@@ -170,8 +186,10 @@ function closeWordGaps(row) {
     let before = row.text[i - 1];
     let after = row.text[i + 1];
 
+    // The first word starts at the left edge and each line ends at the right edge.
     if (!before || before.top !== word.top) word.left = 0;
     if (after && after.top === word.top) {
+      // Share an exact midpoint between neighboring words to avoid a gap.
       let middle = (word.right + after.left) / 2;
       word.right = middle;
       after.left = middle;
