@@ -1,4 +1,133 @@
-iframe {
-    width:  400px;
-    height: 200px;
+body {
+  margin: 0;
+  background: #f5f3ff;
+  color: #000;
+  font: 1rem/1.55 "Trebuchet MS", Arial, sans-serif;
+}
+
+h1, h2 {
+  font-family: "Arial Black", "Trebuchet MS", sans-serif;
+  line-height: 1.12;
+  text-align: center;
+}
+
+h1 {
+  margin: .7rem 0 1.6rem;
+  font-size: 44px;
+  letter-spacing: -.045em;
+}
+
+p {
+  max-width: 42rem;
+  margin: 0 auto 1rem;
+}
+
+.red {
+  color: #a91524;
+  font-weight: 800;
+}
+
+.text-preview, .project {
+  box-sizing: border-box;
+  width: var(--panel-width);
+  margin: 1.5rem max(1rem, calc((100% - var(--panel-width)) / 2));
+  padding: 1rem;
+  background: #dcf1ff;
+  border: 1px solid #aacee6;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px #28587820;
+}
+
+.text-preview {
+  --panel-width: 672px;
+}
+
+.text-preview p {
+  min-height: 9.5rem;
+}
+
+.project {
+  --panel-width: 960px;
+}
+
+.project p {
+  text-align: center;
+}
+
+.portfolio-nav {
+  display: flex;
+}
+
+.portfolio-nav a {
+  font-size: .9rem;
+  padding: .25rem 0;
+}
+
+a {
+  color: #000;
+  text-decoration-color: #397aaa;
+  text-underline-offset: .18em;
+}
+
+.game-frame {
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+  margin: 1rem auto 0;
+  border: 1px solid #aacee6;
+  border-radius: 10px;
+}
+
+.game-frame iframe {
+  display: block;
+  border: 0;
+}
+
+.continue-button {
+  display: block;
+  margin: 1rem auto 0;
+  padding: .8rem 2rem;
+  border: 1px solid #81b6dc;
+  border-radius: 10px;
+  background: #b9e1ff;
+  color: #000;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.continue-button:hover {
+  background: #95cff6;
+}
+
+:focus-visible {
+  outline: 3px solid #246c9b;
+  outline-offset: 3px;
+}
+
+#code-lock {
+  max-width: 30rem;
+  margin: 1.5rem auto .5rem;
+  padding: 1rem;
+  border: 1px solid #aacee6;
+  border-radius: 12px;
+  background: #eff8ff;
+}
+
+#code-lock h2 {
+  margin: .25rem 0 .75rem;
+}
+
+#lock-code {
+  padding: .35rem .5rem;
+  border: 1px solid #81b6dc;
+  border-radius: 6px;
+  color: #000;
+  font: inherit;
+  text-align: center;
+}
+
+#lock-message {
+  margin: .5rem auto 0;
+  font-weight: bold;
 }

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>House at Night | Kai's Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="project">
+    <nav class="portfolio-nav" aria-label="Portfolio">
+      <a href="homepage.html">← Back</a>
+    </nav>
+    <h1>House at Night</h1>
+    <p>Click the sketch, then press the left arrow to see what changes.</p>
+    <div class="game-frame" tabindex="0" aria-label="House at Night game area">
+      <iframe src="https://editor.p5js.org/kai.sackett30/full/uZsg_hBC-" title="House at Night" width="620" height="650" allowfullscreen></iframe>
+    </div>
+    <form id="code-lock">
+      <h2><span aria-hidden="true">🔒</span> Unlock Rossy Coad</h2>
+      <p>Find the four-digit code in House at Night.</p>
+      <p>
+        <label for="lock-code">Code</label>
+        <input id="lock-code" inputmode="numeric" maxlength="4" size="6" required>
+      </p>
+      <button class="continue-button" type="submit">Unlock</button>
+      <p id="lock-message" role="status"></p>
+    </form>
+  </main>
+  <script>
+    let lockForm = document.getElementById("code-lock");
+    let code = document.getElementById("lock-code");
+
+    lockForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (code.value === "4827") {
+        window.location.href = "thirdpage.html";
+      } else {
+        document.getElementById("lock-message").textContent = "Wrong code. Try again.";
+        code.select();
+      }
+    });
+  </script>
+</body>
+</html>
