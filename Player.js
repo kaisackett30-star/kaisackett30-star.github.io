@@ -1,4 +1,6 @@
 const playerHeight = 38;
+const moveSpeed = 6.5;
+const gravity = 0.42;
 
 let x = 24;
 let feet = 52;
@@ -78,14 +80,14 @@ function draw() {
   clear();
 
   // keyIsDown() provides continuous movement when an arrow key is held.
-  if (keyIsDown("ArrowLeft")) x -= 2.7;
-  if (keyIsDown("ArrowRight")) x += 2.7;
+  if (keyIsDown("ArrowLeft")) x -= moveSpeed;
+  if (keyIsDown("ArrowRight")) x += moveSpeed;
   x = constrain(x, 8, width - 8);
   if (x === width - 8 && stage < stages.length - 1) startStage(stage + 1);
 
   // Save oldFeet so landing can detect crossing a platform from above.
   let oldFeet = feet;
-  fallSpeed += 0.25;
+  fallSpeed += gravity;
   feet = max(playerHeight, feet + fallSpeed);
   if (feet === playerHeight) fallSpeed = 0;
 
@@ -123,8 +125,8 @@ function draw() {
 function keyPressed(event) {
   // Do not hijack keyboard controls while the user is interacting with a link or button.
   if (document.activeElement.matches("a, button")) return;
-  if (!event.repeat && event.key === "ArrowLeft") x -= 1;
-  if (!event.repeat && event.key === "ArrowRight") x += 1;
+  if (!event.repeat && event.key === "ArrowLeft") x -= 2;
+  if (!event.repeat && event.key === "ArrowRight") x += 2;
   if (event.key === " " || event.key === "ArrowUp") {
     if (grounded && !event.repeat) fallSpeed = -5.8;
     return false;
